@@ -1,0 +1,5 @@
+<!-- Ikona Ai madziaVolume.pl — wklej w <head> strony, pliki PNG wgraj obok strony / do folderu publicznego hostingu -->
+<link rel="icon" type="image/png" sizes="32x32" href="/aimadziavolume-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/aimadziavolume-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/aimadziavolume-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/aimadziavolume-180.png">

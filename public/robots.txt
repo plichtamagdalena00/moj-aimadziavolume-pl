@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://moj.aimadziavolume.pl/sitemap.xml

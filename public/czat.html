@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moj.aiMadziaVolume.pl — czat</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; padding:18px 12px 28px; font-family:Georgia,'Times New Roman',serif; color:#4a1630;
+    background: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+    linear-gradient(160deg,#f6e0e8 0%,#efd3de 40%,#e7c2d2 75%,#dfb4c8 100%); }
+  .wrap { max-width:760px; margin:0 auto; }
+  .sign { text-align:center; background:#12030c; border:2px solid #ff2e9a; border-radius:22px; padding:22px 14px 16px; margin-bottom:16px; position:relative;
+    box-shadow:0 0 18px rgba(255,46,154,.75),0 0 46px rgba(255,46,154,.35),inset 0 0 26px rgba(255,46,154,.18); }
+  .corner { position:absolute; color:#ff7ac0; font-size:15px; text-shadow:0 0 8px #ff2e9a; }
+  .c1{top:8px;left:14px}.c2{top:8px;right:14px}.c3{bottom:8px;left:14px}.c4{bottom:8px;right:14px}
+  .logo { font-size:clamp(30px,8vw,54px); line-height:1.1; white-space:nowrap; }
+  .logo .ai { font-family:'Segoe Script','Brush Script MT',cursive; font-style:italic; color:#ff5cb8; text-shadow:0 0 6px #ff2e9a,0 0 16px #ff2e9a,0 0 34px #ff0080; }
+  .logo .wire { font-family:'Segoe Script','Brush Script MT',cursive; color:#ffd7ec; text-shadow:0 0 5px rgba(255,92,184,.9),0 0 14px rgba(255,46,154,.55); }
+  .logo .dia { color:#ff9fd2; font-size:.55em; vertical-align:.35em; text-shadow:0 0 10px #ff2e9a; }
+  .logo .heart { color:#ff5cb8; font-size:.6em; vertical-align:.3em; text-shadow:0 0 10px #ff2e9a,0 0 22px #ff0080; }
+  .pulse { color:#ff5cb8; letter-spacing:2px; font-size:15px; text-shadow:0 0 8px #ff2e9a; margin-top:4px; }
+  .card { background:#16040f; border:2px solid #ff2e9a; border-radius:22px; padding:16px; color:#ffe3f2;
+    box-shadow:0 0 16px rgba(255,46,154,.65),0 0 40px rgba(255,46,154,.28),inset 0 0 24px rgba(255,46,154,.12); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+  label { font-size:14px; color:#ffb9dd; }
+  input[type=text],select,textarea { background:#2a0a1d; color:#ffe3f2; border:1px solid #ff5cb8; border-radius:12px; padding:10px 12px; font-size:16px; font-family:inherit; outline:none; }
+  input:focus,select:focus,textarea:focus { box-shadow:0 0 10px rgba(255,46,154,.8); }
+  #backend{flex:1 1 220px} #model{flex:1 1 180px}
+  button { background:#2a0a1d; color:#ffd7ec; border:2px solid #ff2e9a; border-radius:999px; padding:10px 18px; font-size:16px; font-family:inherit; cursor:pointer; box-shadow:0 0 10px rgba(255,46,154,.55); }
+  button:hover:not(:disabled){background:#4a1032} button:disabled{opacity:.45;cursor:wait}
+  #status{font-size:14px;color:#ffb9dd;min-height:20px;margin:2px 2px 10px}
+  #status.ok{color:#9df0c0} #status.err{color:#ff9d9d}
+  #chat{height:46vh;min-height:260px;overflow-y:auto;border:1px solid rgba(255,92,184,.55);border-radius:16px;padding:14px;background:rgba(255,46,154,.05);margin-bottom:12px}
+  .msg{margin:0 0 12px;padding:10px 14px;border-radius:16px;max-width:88%;white-space:pre-wrap;word-wrap:break-word;line-height:1.45}
+  .msg.user{margin-left:auto;background:#5c1440;border:1px solid #ff5cb8}
+  .msg.bot{margin-right:auto;background:#2a0a1d;border:1px solid rgba(255,92,184,.6)}
+  .msg .who{display:block;font-size:12px;color:#ff9fd2;margin-bottom:4px;letter-spacing:.5px}
+  .msg.typing{color:#ffb9dd;font-style:italic}
+  .composer{display:flex;gap:8px;align-items:flex-end}
+  #input{flex:1;resize:vertical;min-height:48px;max-height:140px}
+  details{margin-top:12px;font-size:13px;color:#ffb9dd}
+  details pre{white-space:pre-wrap;word-wrap:break-word;background:#0d0209;border:1px solid rgba(255,92,184,.4);border-radius:12px;padding:10px;color:#ffd7ec;max-height:260px;overflow:auto}
+  .rules{text-align:center;font-size:14px;color:#6d2447;margin-top:14px;line-height:1.6}
+
+/* Granatowe tlo, biala obramowka serduszek i liter (Magdalena 2026-12-22) */
+body{background:radial-gradient(900px 560px at 50% -120px,rgba(70,130,220,.35),transparent 68%),radial-gradient(640px 640px at 112% 38%,rgba(20,60,140,.45),transparent 62%),radial-gradient(640px 640px at -12% 78%,rgba(255,46,154,.16),transparent 62%),linear-gradient(180deg,#0a2450 0%,#071a3d 42%,#05142f 74%,#030d24 100%)!important;background-attachment:fixed!important;color:#ffe3f2!important}
+.rules,.rules li,footer,.ed-head p{color:#ffd7ec!important}
+.logo,.logo .ai,.logo .wire,h1,.brand,footer .brand,.ai-neon{-webkit-text-stroke:1.6px #ffffff;text-shadow:0 0 2px #fff,0 0 7px rgba(255,255,255,.85),0 0 16px #ff2e9a,0 0 34px rgba(255,0,128,.75)!important}
+.heart,.hearts,.big-heart,.hearts-row,.corner,.pulse,.logo .heart,.rules .heart{-webkit-text-stroke:1.4px #ffffff;text-shadow:0 0 2px #fff,0 0 6px rgba(255,255,255,.9),0 0 14px #ff2e9a,0 0 26px rgba(255,0,128,.7)!important}
+.sq::after,.card::before,.card::after,.ed-head h2::before,.ed-head h2::after,.rules h2::before,.choose button::before,.choose button::after,.nav a::before,.price::before,.price::after,footer .brand::before,footer .brand::after{-webkit-text-stroke:1px #ffffff;text-shadow:0 0 2px #fff,0 0 8px #ff2e9a!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sign">
+    <span class="corner c1">◆∿♡</span><span class="corner c2">◆∿♡</span>
+    <span class="corner c3">◆∿♡</span><span class="corner c4">◆∿♡</span>
+    <div class="logo"><span class="dia">◆</span><span class="ai">ai</span><span class="wire">MadziaVolume.pl</span><span class="heart">♡</span></div>
+    <div class="pulse">∿∿∿ ♡ ∿∿∿</div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <label for="backend">◆∿♡ Backend:</label>
+      <input type="text" id="backend" value="http://127.0.0.1:8001" autocomplete="off" spellcheck="false">
+      <button type="button" id="refresh">Odśwież modele ◆∿♡</button>
+    </div>
+    <div class="row">
+      <label for="model">◆∿♡ Model:</label>
+      <select id="model"><option value="">— najpierw pobierz modele —</option></select>
+    </div>
+    <div id="status">Łączę z backendem…</div>
+    <div id="chat" aria-live="polite"></div>
+    <div class="composer">
+      <textarea id="input" rows="2" placeholder="Napisz do aiMadzi… (Enter wysyła, Shift+Enter nowa linia)"></textarea>
+      <button type="button" id="send">Wyślij ♡</button>
+    </div>
+    <details id="debugBox">
+      <summary>◆∿♡ Szczegóły techniczne (do debugowania z Muse)</summary>
+      <pre id="debug">Brak danych.</pre>
+    </details>
+  </div>
+  <p class="rules">◆∿♡ Różowa rama, znak diament–drut–serduszko, granatowe tło, serduszka z białą obramówką, litery z białą obramówką.<br>
+  Czat działa tylko na Twoim laptopie, przez Twój backend MADZIA-AI.</p>
+</div>
+<script>
+(function(){
+  var backendEl=document.getElementById('backend'), modelEl=document.getElementById('model'),
+      statusEl=document.getElementById('status'), chatEl=document.getElementById('chat'),
+      inputEl=document.getElementById('input'), sendBtn=document.getElementById('send'),
+      refreshBtn=document.getElementById('refresh'), debugEl=document.getElementById('debug');
+  var history=[], debugLog=[];
+  try{ var saved=localStorage.getItem('aimadzia-backend'); if(saved) backendEl.value=saved; }catch(e){}
+  function base(){ return backendEl.value.trim().replace(/\/+$/,''); }
+  function saveBackend(){ try{ localStorage.setItem('aimadzia-backend',base()); }catch(e){} }
+  function setStatus(t,c){ statusEl.textContent=t; statusEl.className=c||''; }
+  function logDebug(e){ debugLog.push(e); debugEl.textContent=debugLog.slice(-6).join('\n\n———\n\n'); }
+  function addMsg(who,text,cls){
+    var div=document.createElement('div'); div.className='msg '+cls;
+    var label=document.createElement('span'); label.className='who'; label.textContent=who;
+    div.appendChild(label); div.appendChild(document.createTextNode(text));
+    chatEl.appendChild(div); chatEl.scrollTop=chatEl.scrollHeight; return div;
+  }
+  function loadModels(){
+    saveBackend();
+    setStatus('Pobieram listę modeli z '+base()+'/api/v1/models …');
+    return fetch(base()+'/api/v1/models').then(function(r){
+      return r.text().then(function(t){
+        logDebug('GET /api/v1/models → '+r.status+'\n'+t);
+        if(!r.ok) throw new Error('Backend odpowiedział kodem '+r.status);
+        return JSON.parse(t);
+      });
+    }).then(function(data){
+      var models=(data&&data.models)||[];
+      modelEl.innerHTML='';
+      if(!models.length){ modelEl.innerHTML='<option value="">— brak modeli —</option>'; setStatus('Backend działa, ale lista modeli jest pusta.','err'); return; }
+      models.forEach(function(m){
+        var name=typeof m==='string'?m:(m.name||m.id||JSON.stringify(m));
+        var opt=document.createElement('option'); opt.value=name; opt.textContent=name; modelEl.appendChild(opt);
+      });
+      setStatus('◆∿♡ Połączono. Modele: '+models.map(function(m){return m.name||m;}).join(', '),'ok');
+    }).catch(function(err){
+      logDebug('GET /api/v1/models → BŁĄD: '+err.message);
+      setStatus('Nie mogę pobrać modeli z backendu. Jeśli otwiera się '+base()+'/docs, backend działa, a blokuje nas CORS — napisz do Violi Muse jedno słowo: CORS, a dam Ci jedną linię do wklejenia.','err');
+    });
+  }
+  function extractReply(data){
+    if(!data) return null;
+    if(typeof data==='string') return data;
+    if(data.reply) return data.reply;
+    if(data.response) return data.response;
+    if(data.content) return data.content;
+    if(data.message) return typeof data.message==='string'?data.message:data.message.content;
+    if(data.choices&&data.choices[0]){ var c=data.choices[0]; return (c.message&&c.message.content)||c.text||null; }
+    return null;
+  }
+  function friendlyError(status){
+    if(status===422) return 'Backend odrzucił zapytanie (błąd 422) — nieprawidłowy format JSON. Wyślij Muse szczegóły techniczne poniżej.';
+    if(status===502) return 'Problem z Ollamą (błąd 502) — backend działa, ale model nie odpowiedział. Sprawdź, czy Ollama działa i czy wybrany model jest pobrany.';
+    if(status===503) return 'Ollama jest niedostępna (błąd 503). Uruchom Ollamę na laptopie i spróbuj ponownie.';
+    return null;
+  }
+  function tryPost(path,payload){
+    return fetch(base()+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(r){
+      return r.text().then(function(t){
+        logDebug('POST '+path+' '+JSON.stringify(payload)+' → '+r.status+'\n'+t);
+        var data=null; try{ data=JSON.parse(t); }catch(e){ data=t; }
+        if(!r.ok){
+          var err=new Error(friendlyError(r.status)||(path+' odpowiedział kodem '+r.status));
+          err.status=r.status; err.known=!!friendlyError(r.status);
+          throw err;
+        }
+        var reply=extractReply(data);
+        if(!reply){ var e2=new Error(path+' odpowiedział, ale bez rozpoznawalnej treści'); e2.status=r.status; throw e2; }
+        return reply;
+      });
+    });
+  }
+  function send(){
+    var text=inputEl.value.trim(); if(!text) return;
+    var model=modelEl.value;
+    if(!model){ setStatus('Najpierw wybierz model z listy.','err'); return; }
+    saveBackend(); inputEl.value='';
+    addMsg('Ty ♡',text,'user');
+    history.push({role:'user',content:text});
+    var typing=addMsg('aiMadzia ◆∿♡','aiMadzia pisze…','bot typing');
+    sendBtn.disabled=true;
+    // Główny, potwierdzony format: POST /api/v1/chat {"message","model"} → {"reply","model"}
+    tryPost('/api/v1/chat',{message:text,model:model})
+    .catch(function(err){
+      if(err.known) throw err; // 422/502/503 pokazujemy wprost, bez fallbacków
+      return tryPost('/api/v1/chat',{messages:history,model:model})
+        .catch(function(e2){
+          if(e2.known) throw e2;
+          return tryPost('/api/v1/chat/completions',{messages:history,model:model});
+        });
+    })
+    .then(function(reply){
+      typing.remove();
+      addMsg('aiMadzia ◆∿♡',reply,'bot');
+      history.push({role:'assistant',content:reply});
+      setStatus('◆∿♡ Odpowiedź modelu '+model+'.','ok');
+    }).catch(function(err){
+      typing.remove();
+      addMsg('aiMadzia ◆∿♡',err.message,'bot');
+      setStatus('Błąd czatu: '+err.message,'err');
+      document.getElementById('debugBox').open=true;
+    }).then(function(){ sendBtn.disabled=false; inputEl.focus(); });
+  }
+  sendBtn.addEventListener('click',send);
+  refreshBtn.addEventListener('click',loadModels);
+  backendEl.addEventListener('change',loadModels);
+  inputEl.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
+  addMsg('aiMadzia ◆∿♡','Cześć, Magdalena ♡ Wybierz model i napisz do mnie pierwszą wiadomość.','bot');
+  loadModels();
+})();
+</script>
+</body>
+</html>

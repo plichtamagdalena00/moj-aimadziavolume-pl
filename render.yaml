@@ -1,0 +1,13 @@
+# Render Blueprint - moj.aimadziavolume.pl (Static Site)
+# Publikacja wymaga konta Render Magdaleny i jej zalogowania.
+# Hasel ani kluczy API nie wpisujemy do tego pliku.
+services:
+  - type: web
+    name: moj-aimadziavolume-pl
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./public
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /404.html

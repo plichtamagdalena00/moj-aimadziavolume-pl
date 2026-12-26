@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moj.aiMadziaVolume.pl — sprawdź backend</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; font-family:Georgia,"Times New Roman",serif; background:#fff0f3; color:#2b0a12; }
+  .ramka { max-width:820px; margin:0 auto; background:#fff; border:4px solid #111; border-radius:18px; padding:22px; box-shadow:0 10px 30px rgba(190,24,60,.18); }
+  .logo { text-align:center; margin-bottom:6px; }
+  .logo .ikona { font-size:44px; line-height:1; color:#c2183f; }
+  .logo h1 { margin:4px 0 0; font-size:34px; color:#c2183f; font-style:italic; }
+  .logo p { margin:2px 0 0; color:#7a2438; font-size:15px; }
+  h2 { color:#c2183f; margin:22px 0 8px; font-size:21px; }
+  label { display:block; font-weight:bold; margin:14px 0 6px; }
+  input[type="text"] { width:100%; padding:12px; font-size:17px; border:2px solid #111; border-radius:10px; background:#fff7f9; }
+  button { margin-top:14px; width:100%; padding:15px; font-size:19px; font-family:inherit; font-weight:bold; cursor:pointer; color:#fff; background:linear-gradient(135deg,#e91e63,#c2183f); border:3px solid #111; border-radius:12px; }
+  button:disabled { opacity:.55; cursor:wait; }
+  .karta { border:2px solid #111; border-radius:12px; padding:13px 15px; margin:10px 0; background:#fff7f9; }
+  .karta.ok { background:#f0fdf4; } .karta.blad { background:#fef2f2; }
+  .karta h3 { margin:0 0 6px; font-size:17px; word-break:break-all; }
+  .status { font-weight:bold; } .ok .status { color:#15803d; } .blad .status { color:#b91c1c; }
+  ul.modele { margin:8px 0 0; padding-left:22px; } ul.modele li { margin:3px 0; font-size:16px; }
+  details { margin-top:8px; } summary { cursor:pointer; color:#c2183f; font-weight:bold; }
+  pre { background:#1a0a10; color:#ffd7e2; padding:12px; border-radius:10px; overflow-x:auto; font-size:13px; white-space:pre-wrap; word-break:break-word; }
+  .podsumowanie { border:3px solid #111; border-radius:12px; padding:14px 16px; margin-top:16px; font-size:17px; background:#ffe4ec; line-height:1.5; }
+  ol.kroki { padding-left:24px; font-size:16px; line-height:1.55; }
+  .stopka { text-align:center; color:#7a2438; margin-top:20px; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="ramka">
+  <div class="logo">
+    <div class="ikona" aria-hidden="true">♡</div>
+    <h1>moj.aiMadziaVolume.pl</h1>
+    <p>♡ sprawdź backend MADZIA-AI ♡</p>
+  </div>
+  <p>Ta strona sprawdza, czy backend MADZIA-AI działa na Twoim laptopie i jakie modele AI widzi. Nic nie wysyła do internetu — pyta tylko adres backendu wpisany poniżej.</p>
+  <label for="adres">Adres backendu</label>
+  <input type="text" id="adres" value="http://127.0.0.1:8001" autocomplete="off" spellcheck="false">
+  <button id="sprawdz" type="button">Sprawdź backend ♡</button>
+  <div id="wynik" aria-live="polite"></div>
+  <h2>Co dalej — domknięcie moj.aiMadziaVolume.pl</h2>
+  <ol class="kroki">
+    <li><strong>Lista modeli</strong> — kliknij „Sprawdź backend” i wyślij Muse zdjęcie wyniku. Zobaczymy, jakie modele widzi Twój backend.</li>
+    <li><strong>Podpięcie czatu</strong> — na podstawie listy modeli podepniemy okienko rozmowy aiMadzi do Twojego backendu, żeby pierwsza rozmowa działała naprawdę.</li>
+    <li><strong>Konta i logowanie</strong> — rejestracja, logowanie i role (właścicielka, administrator, użytkownik), żeby historia rozmów była prywatna.</li>
+    <li><strong>Publikacja z HTTPS</strong> — hosting i certyfikat, żeby moj.aiMadziaVolume.pl działała pod własną domeną, nie tylko na laptopie.</li>
+  </ol>
+  <p class="stopka">♡ moj.aiMadziaVolume.pl ♡</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var pole = document.getElementById("adres");
+  var przycisk = document.getElementById("sprawdz");
+  var wynik = document.getElementById("wynik");
+  try {
+    var zapisany = localStorage.getItem("aimadzia-adres-backendu");
+    if (zapisany) pole.value = zapisany;
+  } catch (e) {}
+  var KONCOWKI = [
+    { sciezka: "/api/v1/models", nazwa: "Lista modeli", glowna: true },
+    { sciezka: "/api/v1/health", nazwa: "Zdrowie backendu (/api/v1/health)" },
+    { sciezka: "/health", nazwa: "Zdrowie backendu (/health)" },
+    { sciezka: "/api/v1/providers", nazwa: "Dostawcy AI (/api/v1/providers)" }
+  ];
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function ladnaNazwa(wpis) {
+    if (typeof wpis === "string") return wpis;
+    if (wpis && typeof wpis === "object") {
+      var nazwa = wpis.name || wpis.id || wpis.model || wpis.title || "";
+      var dodatki = [];
+      if (wpis.provider) dodatki.push(wpis.provider);
+      if (wpis.available === true) dodatki.push("dostępny");
+      if (wpis.available === false) dodatki.push("niedostępny");
+      if (wpis.configured === true) dodatki.push("skonfigurowany");
+      if (wpis.configured === false) dodatki.push("nie skonfigurowano");
+      if (nazwa) return dodatki.length ? nazwa + " (" + dodatki.join(", ") + ")" : nazwa;
+    }
+    return JSON.stringify(wpis);
+  }
+  function wyciagnijListe(dane) {
+    if (Array.isArray(dane)) return dane;
+    if (dane && typeof dane === "object") {
+      var klucze = ["models", "providers", "data", "items", "results"];
+      for (var i = 0; i < klucze.length; i++) {
+        if (Array.isArray(dane[klucze[i]])) return dane[klucze[i]];
+      }
+    }
+    return null;
+  }
+  function karta(koncowka, stan) {
+    var html = '<div class="karta ' + (stan.ok ? "ok" : "blad") + '">';
+    html += "<h3>" + esc(koncowka.nazwa) + "</h3>";
+    html += '<div class="status">' + (stan.ok ? "♡ Działa" : "✕ Nie odpowiada") +
+            (stan.status ? " — kod " + stan.status : "") + "</div>";
+    html += "<div>" + esc(stan.url) + "</div>";
+    if (stan.ok && stan.dane !== undefined) {
+      var lista = wyciagnijListe(stan.dane);
+      if (lista && lista.length) {
+        html += "<ul class='modele'>";
+        lista.forEach(function (wpis) { html += "<li>" + esc(ladnaNazwa(wpis)) + "</li>"; });
+        html += "</ul>";
+      } else if (lista) {
+        html += "<p>Backend odpowiada, ale lista jest pusta — żaden model nie jest jeszcze podpięty.</p>";
+      }
+    }
+    if (stan.tekst !== undefined) {
+      html += "<details><summary>Surowa odpowiedź</summary><pre>" +
+              esc(stan.tekst.slice(0, 6000)) + "</pre></details>";
+    }
+    html += "</div>";
+    return html;
+  }
+  async function sprawdzJedna(baza, koncowka) {
+    var url = baza + koncowka.sciezka;
+    try {
+      var odp = await fetch(url, { method: "GET" });
+      var tekst = await odp.text();
+      var dane;
+      try { dane = JSON.parse(tekst); } catch (e) { dane = undefined; }
+      return { ok: odp.ok, status: odp.status, tekst: tekst, dane: dane, url: url };
+    } catch (e) {
+      return { ok: false, status: 0, url: url, bladSieci: true };
+    }
+  }
+  przycisk.addEventListener("click", async function () {
+    var baza = pole.value.trim().replace(/\/+$/, "");
+    if (!baza) baza = "http://127.0.0.1:8001";
+    pole.value = baza;
+    try { localStorage.setItem("aimadzia-adres-backendu", baza); } catch (e) {}
+    przycisk.disabled = true;
+    przycisk.textContent = "Sprawdzam… ♡";
+    wynik.innerHTML = "<p>Pytam backend pod adresem " + esc(baza) + " …</p>";
+    var html = "", glownaOk = false, cokolwiekOk = false;
+    for (var i = 0; i < KONCOWKI.length; i++) {
+      var stan = await sprawdzJedna(baza, KONCOWKI[i]);
+      if (stan.ok) cokolwiekOk = true;
+      if (KONCOWKI[i].glowna && stan.ok) glownaOk = true;
+      html += karta(KONCOWKI[i], stan);
+      wynik.innerHTML = html;
+    }
+    var podsumowanie;
+    if (glownaOk) {
+      podsumowanie = "♡ <strong>Backend działa i pokazuje listę modeli.</strong> " +
+        "Wyślij Muse zdjęcie tego ekranu — następny krok to podpięcie czatu aiMadzi.";
+    } else if (cokolwiekOk) {
+      podsumowanie = "♡ <strong>Backend odpowiada, ale lista modeli się nie pokazała.</strong> " +
+        "Wyślij Muse zdjęcie tego ekranu — dopasujemy adres końcówki modeli.";
+    } else {
+      podsumowanie = "✕ <strong>Nie udało się połączyć z backendem.</strong><br>" +
+        "Sprawdź po kolei:<br>" +
+        "1. Czy backend jest włączony? W oknie Ubuntu powinien działać serwer " +
+        "(komenda z <em>uvicorn</em>), a w przeglądarce otwierać się adres " +
+        esc(baza) + "/docs.<br>" +
+        "2. Czy adres powyżej zgadza się z adresem dokumentacji? " +
+        "U Ciebie było " + esc(baza) + " — popraw, jeśli port jest inny.<br>" +
+        "3. Jeśli dokumentacja /docs otwiera się, a ta strona dalej pokazuje błąd, " +
+        "backend prawdopodobnie blokuje zapytania z pliku (CORS). " +
+        "Wyślij Muse zdjęcie tego ekranu — dodamy zgodę CORS w backendzie.";
+    }
+    wynik.innerHTML = html + '<div class="podsumowanie">' + podsumowanie + "</div>";
+    przycisk.disabled = false;
+    przycisk.textContent = "Sprawdź backend ♡";
+  });
+})();
+</script>
+</body>
+</html>
